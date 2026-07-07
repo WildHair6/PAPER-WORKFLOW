@@ -50,4 +50,19 @@ git ls-tree master -- 01_IDEA/             # 结果:master 树里根本没有 01
 
 ---
 
+## PAPER 阶段实测结论
+
+### 验证成功的机制
+1. **代码→数据→图→provenance 全链路**:exp01 脚本产出 CSV,scipilot-figure-skill 消费并出矢量图,FIGURES.md 记录四要素齐全,复现命令可用。
+2. **scipilot-figure-skill 的视觉自检闭环真实有价值**:渲染预览 → Read 工具读图 → 核对——真实跑出的图数学符号、色盲配色、图例都正确,是一次干净的通过。
+3. **latexdiff 全链路(冻结→改稿→diff→编译→视觉验证)完整跑通**:蓝色下划线标注新增文字,删除线机制齐全(本测试无删除内容),图片跨版本嵌入无损坏。
+4. **AIAA cls/bst 复用 EPTPAC 现有文件零改动可用**,latexmk 两次编译(main.tex 和 main_diff.tex)全部零错误。
+
+### 发现的 bug(已修复)
+1. **【skill 依赖缺失】scipilot-figure-skill 需要 pandas/seaborn/Pillow,本地环境未预装齐全**(此前只装了 matplotlib/scipy)。这不是 skill 本身的 bug,是"依赖列表读过"≠"已实际安装可用"——必须真跑一次才算数,这次实测才发现少了 3 个包。
+2. **【skill 局限,已记录】profile_data.py 不识别"参数化函数曲线"场景**:对 `k`(自变量,均匀网格采样)vs `ratio_to_healthy`(因变量)这类数据,profiler 把两列当独立同分布数据判断偏度,建议"改用对数变换或小提琴图",完全文不对题——真实需要的是函数关系折线图。根因:该 skill 的 EDA 层不做"是否是确定性映射"结构识别,只做统计分布识别。**处置**:不算硬伤(它在统计比较场景确实好用),但使用时必须人工判断数据性质,不能盲信 profiler 建议。
+3. **【流程性 bug,已发现但仅部分解决】LaTeX 相对路径深度极易出错**:`manuscript/working/main.tex` 引用图片需要 `../../`(两层),我第一次写成 `../`(一层)导致编译失败;`manuscript/R1/revised_markup/`(三层深)则需要 `../../../`——同一张图在不同快照目录下引用路径不同,极易出错且无编译期以外的预警。**建议**:改用导言区 `\graphicspath{}` 统一声明,不在正文里手写相对路径;已列入 POINTER_04_draft.md 待补条目。
+4. **【期刊规格缺口,核查阶段已预判,此次实测坐实】scipilot 没有 AIAA 专属预设**,只能借用 IEEE 单栏宽度(3.5in)近似——与此前 skill 核查报告结论一致,是交叉验证而非新发现。
+
+---
 
