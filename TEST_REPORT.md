@@ -31,4 +31,23 @@ git ls-tree master -- 01_IDEA/             # 结果:master 树里根本没有 01
 
 ---
 
-（后续发现持续追加于此文件）
+## IDEA 阶段实测结论
+
+### 验证成功的机制
+1. **文献→引文全链路**:arXiv API 搜索(需用 `https://` 不是 `http://`,见下方 bug)、doi.org 自动 BibTeX、PDF 下载校验,全部真实跑通。
+2. **arXiv LaTeX 源码 >> pymupdf4llm 转换**(重大发现,已修入 literature-pdf-to-md skill):真实测试证明 pymupdf4llm 把 IEEE 格式论文的**每一个公式**都转成了 `==> picture intentionally omitted <==` 占位符,零可用数学内容。而 arXiv 源码下载(`arxiv.org/e-print/<id>`)给出的是逐字符精确的原始 LaTeX。对控制类论文,这个发现使 skill 的默认优先级必须反转:arXiv 论文一律先尝试拉源码,pymupdf4llm 降级为"仅用于非 arXiv 论文或粗读"。
+3. **novelty check 的"审稿人视角"证伪审查机制真实有效**:idea-A 和 idea-B 都在 novelty_check.md 阶段被独立视角质疑,idea-B 的质疑经推导证实完全正确并导致杀死——证明"先用怀疑视角审视论证,再决定是否推进"这个动作是必要的,不能省略。
+4. **杀死 SOP 四步全部验证**:POST_MORTEM 撰写、污染审计(真实抓到 gap_analysis.md 里残留的已被证伪主张)、移入 graveyard、tag 记录。
+
+### 发现的 bug / 设计缺陷(已修复)
+1. **【设计缺陷,已改架构】"一个 idea 一个 git 分支"不可行**:untracked 沙箱文件在切分支时行为不可预测(侥幸没消失,但原理上应该会,且极度反直觉)。**修正**:废弃 idea 分支,改为单分支 + 纯目录隔离,git 仅用作线性历史记录。
+2. **【操作性 bug】`git mv` 对 untracked 目录报错**("source directory is empty"):杀死 SOP 里"git mv 整个沙箱到 graveyard"这条操作指令有隐藏前提——文件必须先被 git add 过。若沙箱内容从未提交(比如 idea 很快被杀死,来不及 commit),`git mv` 会失败。**修正**:杀死 SOP 应写成"`mv`(文件系统层面)+ 之后 `git add -A` 一并纳入",不能假设内容已被跟踪。
+3. **【skill bug,已修复】arXiv 搜索用 `http://export.arxiv.org` 静默返回 0 字节**,必须用 `https://`。已写入 literature-download SKILL.md 的代码块注释。
+4. **【流程改进,已写入 POST_MORTEM】** novelty_check 中若"审稿人视角"提出具体技术性质疑,应立即用最小数学模型验证该质疑,而不是先写"预期贡献"再进入 incubating——idea-B 的教训是质疑本身已经包含正确答案,验证成本很低(几行 sympy),不应该拖到 derivation 阶段才检验。已作为 idea-sandbox skill 的设计输入。
+
+### 中间状态的必要性(状态机修正)
+最初设计的状态机是三态终局(validated / killed),但 idea-A 实测中出现了第三种真实情况:**推导结果削弱了但未击穿 novelty 论证,需要人工/更多时间判断走哪条分叉**。纯粹的 candidate/incubating/validated/killed 四态不够用,需要在 incubating 内部允许"风险标记 + 分叉待决策"这种子状态,不能强迫每次证伪审查都二选一。已在 STATUS.md 记录格式中体现(直接追加带风险说明的行,而非重写状态)。
+
+---
+
+

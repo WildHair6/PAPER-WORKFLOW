@@ -25,10 +25,12 @@
 
 ## Idea 沙箱看板
 
-| 沙箱 | 状态 | git 分支 | 备注 |
-|------|------|---------|------|
-| idea-A_pt-wheel-failure | incubating | idea/A-pt-wheel-failure | 轮控故障下的精确预设时间控制 |
-| ~~idea-B_cmg-eptpac~~ | killed → graveyard | killed/B-cmg-eptpac | 见 graveyard 内 POST_MORTEM |
+> **隔离机制 = 目录边界,不是 git 分支。**(实测发现分支切换会导致 untracked 沙箱文件夹从工作区消失的风险,已改用单分支+目录隔离,见 TEST_REPORT.md)
+
+| 沙箱 | 状态 | 备注 |
+|------|------|------|
+| idea-A_pt-actuator-fault | incubating(风险标记,分叉待决策) | toy 推导显示单轴 T_f,min blowup 温和(1/√k),证据不足以 validated;三轴耦合分析未做 |
+| ~~idea-B_formation-eptpac~~ | killed → graveyard | 共享 T_f 下"精确同步"是自动的,非真实分布式挑战;已审计共享层污染并修正 gap_analysis.md |
 
 ## 核心追溯链(采纳自 claude-scholar)
 
