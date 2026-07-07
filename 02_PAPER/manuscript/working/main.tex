@@ -1,0 +1,75 @@
+\documentclass[journal]{new-aiaa}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\let\openbox\undefined
+\usepackage{amsthm}
+\hypersetup{hidelinks}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+
+\title{Feasible-Time Scaling Under Single-Axis Actuator Authority Loss: A Workflow Test Article}
+
+\author{Zaihua Liu\footnote{Ph.D. Candidate, Research Center of Satellite Technology.}}
+\affil{Harbin Institute of Technology, Harbin 150001, People's Republic of China}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This is a test manuscript generated to validate the Temple paper-writing workflow end to end, not a submission-ready article. It exercises the pointer-driven pipeline from idea sandbox to compiled PDF.
+
+A single reaction wheel failure reduces the torque authority available on the affected axis. Let $k \in (0,1]$ denote the fraction of nominal torque still available after the fault, with $k=1$ the healthy case. This note quantifies how the feasible minimum terminal time scales with $k$.
+
+\section{Problem Description}
+\label{section:PROBLEM}
+
+Consider a single-axis bang-bang reorientation of angle $\theta_0$ with inertia $J$ and nominal torque limit $\tau_{\max}$. The standard double-integrator bang-bang time-optimal bound gives
+\begin{equation}
+T_{f,\min} = \sqrt{\frac{16\,\theta_0 J}{\tau_{\mathrm{avail}}}}
+\label{eq:tfmin}
+\end{equation}
+where $\tau_{\mathrm{avail}}$ is the torque actually available on that axis.
+
+\begin{assumption}\label{ass:fault}
+After a single-wheel fault, the affected axis retains a fraction $k \in (0,1]$ of its nominal torque authority, i.e. $\tau_{\mathrm{avail}} = k\,\tau_{\max}$.
+\end{assumption}
+
+\begin{theorem}\label{thm:scaling}
+Under Assumption~\ref{ass:fault}, the feasible terminal time after a fault, $T_{f,\min}^{\mathrm{fault}}$, relates to the healthy-case bound $T_{f,\min}^{\mathrm{healthy}}$ by
+\begin{equation}
+\frac{T_{f,\min}^{\mathrm{fault}}}{T_{f,\min}^{\mathrm{healthy}}} = \frac{1}{\sqrt{k}}
+\label{eq:ratio}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Substituting $\tau_{\mathrm{avail}} = \tau_{\max}$ and $\tau_{\mathrm{avail}} = k\tau_{\max}$ into \eqref{eq:tfmin} and taking the ratio yields \eqref{eq:ratio} directly, since $\theta_0$ and $J$ are unchanged by the fault.
+\end{proof}
+
+\begin{remark}
+Equation~\eqref{eq:ratio} shows the feasible-time penalty grows only as $k^{-1/2}$, a mild blow-up rate: even a 90\% authority loss ($k=0.1$) inflates the feasible time bound by only $\sqrt{10}\approx 3.16\times$. This tempers the novelty claim that fault-induced infeasibility is a dramatic effect on a single axis in isolation; the more consequential open question is cross-axis momentum coupling under torque redistribution, which this test article does not address. In particular, redistributing torque to the two healthy axes to compensate for the faulty axis couples their own momentum budgets, and it remains open whether this coupling degrades the feasible time bound faster than the mild $k^{-1/2}$ rate found here for the isolated single-axis case.
+\end{remark}
+
+\section{Numerical Illustration}
+\label{section:SIM}
+
+Figure~\ref{fig:scaling} plots the ratio in \eqref{eq:ratio} for $k \in [0.05, 1.0]$, using $\theta_0 = 1.2$ rad, $J = 15~\mathrm{kg\cdot m^2}$, $\tau_{\max} = 0.15~\mathrm{N\cdot m}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{../../figures/output/fig01_feasibility_scaling.pdf}
+\caption{Feasible terminal time ratio versus post-fault actuator authority factor $k$.}
+\label{fig:scaling}
+\end{figure}
+
+\section{Conclusion}
+
+This test article confirms the pointer-driven workflow can carry a result from sandboxed derivation through a reproducible figure to a compiled manuscript. The substantive finding --- that single-axis feasible-time scaling is only mildly nonlinear in $k$ --- is precisely the kind of intermediate, inconclusive result that the sandbox mechanism is designed to surface honestly rather than oversell.
+
+\end{document}
