@@ -148,10 +148,14 @@ candidate ──→ incubating ──→ validated ──→ promoted(晋升到 
 |---|---|---|
 | literature-download | WoS 检索 + 校园网 PDF 下载 + BibTeX | IDEA 文献层 |
 | literature-pdf-to-md | PDF 批量转 Markdown | IDEA 文献层 |
-| image-analysis | 识图/图表理解(审图、读别人论文的图) | 全程 |
-| image-generation | AI 生成示意图底稿 | figures 概念图 |
 | md2docx | Markdown 转 Word(给导师看) | 手稿协作 |
 | deep-research | 多源检索+对抗验证+引用报告 | 方向调研/novelty |
+
+### 保留但退出工作流(2026-07-07)
+| skill | 状态 | 原因 |
+|---|---|---|
+| image-analysis | 保留安装,不进入任何 POINTER | 主模型现已原生支持多模态读图(Read 工具直接显示图片给模型),外部 Mimo API 调用不再必要;保留代码以备将来需要"第二意见"式独立视角审图场景 |
+| image-generation | 保留安装,不进入任何 POINTER | 已有原生 Codex/多模态生图能力,不再需要 linapi.net 中转;技术图仍应用 TikZ/matplotlib,这条约束不变 |
 
 ### 建议安装(2026-07-06 逐个核查后的结论)
 
@@ -163,6 +167,13 @@ candidate ──→ incubating ──→ validated ──→ promoted(晋升到 
 | scipilot-figure-skill | 纯 pip 依赖(matplotlib/seaborn/pandas),跨平台无碍;8 步流程含"主动拦截不当图表"+AI 视觉自检;矢量 PDF/SVG/EPS 输出;v2.1.0 活跃 | `git clone` 到 `~/.claude/skills/` + `pip install -r requirements.txt`;装后需自补 IEEE/AIAA 期刊规格(其内置 journal specs 偏生物医学) |
 | zotero-mcp(54yyyu,**仅当用 Zotero**) | Windows 兼容确认(uv/pip/pipx + 一键脚本);local mode 免 API key(需 Zotero 7 桌面版);语义检索+PDF 注释提取 | 若装 claude-scholar 则用其配套的 Galaxy-Dawn/zotero-mcp,勿装两个 |
 | simulink-agentic-toolkit(MathWorks 官方) | 需 MATLAB R2023a+;经 MATLAB MCP Server 桥接;MATLAB Add-On 形式跨平台。社区扩展 simulink/skills(调试/性能分析)是补充件,后装 | 下载 .mltbx → `setupAgenticToolkit("install")` |
+| **claude-in-chrome**(会话已连接的 MCP 工具) | 2026-07-07 新增结论:对付 AIAA 等 Cloudflare 网关的**首选方案**,已写入 literature-download SKILL.md。原理是驱动你本机**真实、已登录**的 Chrome(含校园网/VPN 认证状态和 cookie),Cloudflare 的 JS 挑战对真实浏览器自动通过,不存在"检测规避"问题——因为这不是抓取,是替你点击。同时天然规避了"代理出口 IP 不是校园 IP"导致的 418/403(如果按平时习惯用浏览器直连或按需切代理规则)。**结论:不需要装任何第三方 Cloudflare-bypass 库**,详见下方"评估但不采纳"。 | 已连接,ToolSearch 加载 `tabs_context_mcp,navigate,computer,find,tabs_create_mcp` 即可用 |
+
+**评估但不采纳(2026-07-07 新增核查)**
+| 候选 | 核查结论 | 为什么不用 |
+|---|---|---|
+| `Cedriccmh/claude-code-skill-scrapling`(基于 scrapling + StealthyFetcher/Camoufox,359 star) | 真实存在的 Claude Code skill,内置 Cloudflare/WAF 绕过("Site Pattern Library"),需 `pip install scrapling[fetchers]` + `scrapling install` 装浏览器组件;是否支持 `HTTP_PROXY` 环境变量未在文档中找到明确说明,需要额外验证 | **场景不匹配**:这类工具是为"抓取你没有权限的目标"设计的匿名规避方案。你对 AIAA/IEEE 等已有机构订阅授权,真正需要的是"用你自己已登录的浏览器点一下",而不是"伪装成不像机器人的浏览器指纹"——claude-in-chrome 更简单、更可靠、且零合规疑虑 |
+| `sarperavci/CloudflareBypassForScraping`(CloakBrowser + TLS/JA3 指纹伪装,2.5k star,活跃维护) | 明确支持通过 `proxy` 参数/`x-proxy` 请求头路由代理;Docker 化跨平台 | 同上,属于反检测规避工具,解决的是不同的问题;而且引入 Docker + 独立浏览器内核会增加这套 workflow 的维护面,与"不重复造轮子、优先用已有能力"的原则相悖 |
 
 **第二梯队:有条件/抄思路优先**
 | skill/工具 | 核查发现的问题 | 处置 |

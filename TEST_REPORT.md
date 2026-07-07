@@ -82,3 +82,31 @@ git ls-tree master -- 01_IDEA/             # 结果:master 树里根本没有 01
 
 ---
 
+## 追加实测:代理/VPN 环境 + Cloudflare 绕过方案(2026-07-07 第二轮)
+
+### 真实抓到的问题:代理导致 IEEE 返回 HTTP 418
+
+用户系统级代理已配置(`$env:HTTP_PROXY=http://127.0.0.1:7897`,Windows `ProxyEnable=1`)。实测:
+```
+curl.exe -sI https://ieeexplore.ieee.org
+→ HTTP/1.1 200 Connection established   (代理隧道本身通)
+→ HTTP/1.1 418 Unknown Code              (IEEE 拒绝)
+```
+**根因确认**:这不是 Cloudflare 机器人检测,是**机构 IP 白名单鉴权失败**——代理出口 IP 已经不是校园网 IP。这两类失败此前在 SKILL.md 里被混为一谈("反正下载失败"),现在已拆分成两条独立故障链并给出不同修复路径:①IP 白名单类 → 给代理配置域名级直连/bypass 规则;②真 Cloudflare 挑战类(AIAA ARC)→ 用 claude-in-chrome。
+
+### 核查了两个第三方 Cloudflare 绕过项目,结论都是不采纳
+
+- `Cedriccmh/claude-code-skill-scrapling`(scrapling + Camoufox,359 star)
+- `sarperavci/CloudflareBypassForScraping`(CloakBrowser + TLS/JA3 指纹伪装,2.5k star,活跃)
+
+两者都是真实、可用的反检测规避工具,但**场景不匹配**:它们解决的是"抓取你没有权限的目标"问题,而用户对 AIAA/IEEE 等已有机构订阅授权。真正对的工具是 **claude-in-chrome**——驱动用户本机真实、已登录的 Chrome,复用真实 cookie 和校园网认证状态。Cloudflare 的 JS 挑战对真实浏览器本来就会自动放行(它要拦的是无头脚本的浏览器指纹缺失,不是拦人)。这个方案零合规疑虑、零额外维护面(不需要装 Docker/Camoufox/patched chromedriver),已写入 literature-download SKILL.md 作为 Category A(AIAA/Cloudflare 类站点)的首选方法,手动浏览器降级为 fallback。
+
+### image-analysis / image-generation 退出工作流
+
+- image-analysis:主模型现已原生支持多模态读图,外部 Mimo API 中转不再必要。**保留安装,移出所有 POINTER**,以备将来"第二意见独立视角审图"这类场景使用。
+- image-generation:已有原生 Codex/多模态生图能力,不再需要 linapi.net 中转。**保留安装,移出所有 POINTER**;技术图仍必须用 TikZ/matplotlib 的既定约束不变。
+
+两者均未被删除(用户明确要求"先保存着"),只是从 `WORKFLOW_DESIGN.md` 的"已有 skill 映射表"移到"保留但退出工作流"表。
+
+---
+
