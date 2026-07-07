@@ -1,20 +1,22 @@
 # 总控指针(Master Pointer)
 
-> 任何新会话先读本文件。规则:①每步工作按对应 POINTER 执行;②status 只能按 todo → in_progress → done 推进;③带 🔒 的步骤为人工门禁,AI 不得自行标 done;④idea 相关一切产物只能写入其沙箱文件夹。
+> 任何新会话先读本文件。规则:①每步工作按对应 POINTER 执行;②status 只能按 todo → in_progress → done 推进;③带 🔒 的步骤为人工门禁,AI 不得自行标 done;④idea 相关一切产物只能写入其沙箱文件夹(见 `WORKFLOW_DESIGN.md` §2,隔离机制 = 目录边界,不是 git 分支)。
+
+> **本仓库是模板骨架**,不含任何具体论文的实际内容。新建论文项目时:复制本仓库 → 独立 `git init` → 按下方步骤总表开始填内容。`_demo/` 目录是一次全流程压力测试留存,不要复制它,细节见 `_demo/README.md` 和 `TEST_REPORT.md`。
 
 ## 当前状态
 
-- **活跃阶段**: 01_IDEA
-- **当前指针**: `01_IDEA/pointers/POINTER_03_incubate.md`
-- **活跃 idea 沙箱**: idea-A_pt-wheel-failure
+- **活跃阶段**: (新项目从此处开始,填入 01_IDEA)
+- **当前指针**: `01_IDEA/pointers/POINTER_01_literature.md`
+- **活跃 idea 沙箱**: (尚无)
 
 ## 步骤总表
 
 | # | 指针 | 阶段 | status | 产出物 |
 |---|------|------|--------|--------|
-| I-1 | POINTER_01_literature | IDEA | in_progress | shared/literature/, refs.bib |
-| I-2 | POINTER_02_gap | IDEA | in_progress | shared/gap_analysis.md |
-| I-3 | POINTER_03_incubate | IDEA | in_progress | ideas/<slug>/(推导+toy 仿真+novelty) |
+| I-1 | POINTER_01_literature | IDEA | todo | shared/literature/, refs.bib |
+| I-2 | POINTER_02_gap | IDEA | todo | shared/gap_analysis.md |
+| I-3 | POINTER_03_incubate | IDEA | todo | ideas/<slug>/(推导+toy 仿真+novelty) |
 | I-4 🔒 | POINTER_04_promote | IDEA | todo | IDEA_FINAL.md(人工确认) |
 | P-1 | POINTER_01_outline | PAPER | todo | 骨架 + notes/symbols.md |
 | P-2 | POINTER_02_method | PAPER | todo | 方法推导(过证明对抗审查后 done) |
@@ -29,8 +31,7 @@
 
 | 沙箱 | 状态 | 备注 |
 |------|------|------|
-| idea-A_pt-actuator-fault | incubating(风险标记,分叉待决策) | toy 推导显示单轴 T_f,min blowup 温和(1/√k),证据不足以 validated;三轴耦合分析未做 |
-| ~~idea-B_formation-eptpac~~ | killed → graveyard | 共享 T_f 下"精确同步"是自动的,非真实分布式挑战;已审计共享层污染并修正 gap_analysis.md |
+| (尚无) | — | 新 idea 在此登记 |
 
 ## 核心追溯链(采纳自 claude-scholar)
 
